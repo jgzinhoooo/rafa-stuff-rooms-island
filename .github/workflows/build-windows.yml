@@ -33,6 +33,7 @@ jobs:
       - name: Compilar aplicativos
         shell: pwsh
         run: |
+          pyinstaller --noconfirm --clean --onefile --windowed --name "Island" --paths windows --add-data "island;island" --add-data "windows/compat;windows/compat" --add-data "windows/DiscordRing.qml;windows" --hidden-import winsdk.windows.media.control windows/main.py
           pyinstaller --noconfirm --clean --onefile --windowed --name "Island Installer" windows/installer.py
           pyinstaller --noconfirm --clean --onefile --windowed --name "Island Config" --paths windows windows/config_app.py
 
@@ -40,6 +41,7 @@ jobs:
         shell: pwsh
         run: |
           New-Item -ItemType Directory -Force -Path package/windows | Out-Null
+          Copy-Item "dist/Island.exe" package/
           Copy-Item "dist/Island Installer.exe" package/
           Copy-Item "dist/Island Config.exe" package/
           Copy-Item "windows/*" package/windows/ -Recurse -Force
@@ -53,6 +55,7 @@ jobs:
         with:
           name: Island-Windows
           path: |
+            dist/Island.exe
             dist/Island Installer.exe
             dist/Island Config.exe
             Island-Windows.zip
