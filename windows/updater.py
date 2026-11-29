@@ -6,7 +6,7 @@ import urllib.request
 import zipfile
 from pathlib import Path
 
-from config import load_config
+from config import load_config, save_config
 
 REPO = "jgzinhoooo/rafa-stuff-rooms-island"
 INSTALL_DIR = Path(__file__).resolve().parents[1]
@@ -89,6 +89,8 @@ def check_update():
             raise
 
     VERSION_FILE.write_text(json.dumps({"version": remote.lstrip("v")}, indent=2), encoding="utf-8")
+    settings["updates"]["force_update"] = False
+    save_config(settings)
     return True
 
 
