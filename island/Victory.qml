@@ -73,9 +73,9 @@ Item {
   anchors.fill:parent; visible:card.bracket; opacity:card.advance
   Bracket { anchors.fill:parent; visible:card.bracket&&!card.trophy
    game:visible?card.game:null; progress:card.advance }
-  Text {
+  VectorIcon {
    visible:card.trophy; anchors.horizontalCenter:parent.horizontalCenter
-   y:20+24*(1-card.advance); font.pixelSize:39; text:"🏆"
+   y:20+24*(1-card.advance); width:46;height:46;name:"trophy"
   }
   Rectangle {
    visible:card.trophy; anchors.horizontalCenter:parent.horizontalCenter;y:133
