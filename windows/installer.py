@@ -5,7 +5,8 @@ import tkinter as tk
 from pathlib import Path
 from tkinter import messagebox
 
-ROOT = Path(__file__).resolve().parents[1]
+# When compiled, the executable lives beside the project package.
+ROOT = Path(sys.executable).resolve().parent if getattr(sys, "frozen", False) else Path(__file__).resolve().parents[1]
 VENV = ROOT / ".venv"
 PYTHON = VENV / "Scripts" / "python.exe"
 
