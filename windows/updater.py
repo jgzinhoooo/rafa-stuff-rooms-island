@@ -1,5 +1,4 @@
 import json
-import os
 import shutil
 import tempfile
 import urllib.request
@@ -11,8 +10,19 @@ from config import load_config, save_config
 REPO = "jgzinhoooo/rafa-stuff-rooms-island"
 INSTALL_DIR = Path(__file__).resolve().parents[1]
 VERSION_FILE = INSTALL_DIR / "version.json"
-RELEASE_API = f"https://api.github.com/repos/{REPO}/releases/latest"
+RELEASE_API = f"https://api.github.com/repos/{REPO}/releases?per_page=20"
 PRESERVE = {".venv", "config.json"}
+
+
+def latest_release():
+    request = urllib.request.Request(RELEASE_API, headers={"User-Agent": "Island-Updater"})
+    with urllib.request.urlopen(request, timeout=12) as response:
+        releases = json.load(response)
+    candidates = [
+        release for release in releases
+        if not release.get("draft") and release.get("tag_name")
+    ]
+    return candidates[0] if candidates else None
 
 
 def installed_version():
@@ -32,12 +42,13 @@ def check_update():
     if not updates.get("auto_update", True):
         return False
 
-    request = urllib.request.Request(RELEASE_API, headers={"User-Agent": "Island-Updater"})
-    with urllib.request.urlopen(request, timeout=12) as response:
-        release = json.load(response)
+    release = latest_release()
+    if not release:
+        return False
+
     remote = release.get("tag_name", "")
     force = bool(updates.get("force_update", False))
-    if release.get("draft") or not remote:
+    if not remote:
         return False
     if not force and version_key(remote) <= version_key(installed_version()):
         return False
@@ -50,7 +61,13 @@ def check_update():
     with tempfile.TemporaryDirectory(prefix="island-update-") as temp:
         temp = Path(temp)
         archive = temp / "Island-Windows.zip"
-        urllib.request.urlretrieve(asset["browser_download_url"], archive)
+        request = urllib.request.Request(
+            asset["browser_download_url"],
+            headers={"User-Agent": "Island-Updater"},
+        )
+        with urllib.request.urlopen(request, timeout=120) as response:
+            archive.write_bytes(response.read())
+
         extracted = temp / "package"
         with zipfile.ZipFile(archive) as package:
             package.extractall(extracted)
@@ -88,7 +105,10 @@ def check_update():
                     shutil.copy2(old, target)
             raise
 
-    VERSION_FILE.write_text(json.dumps({"version": remote.lstrip("v")}, indent=2), encoding="utf-8")
+    VERSION_FILE.write_text(
+        json.dumps({"version": remote.lstrip("v")}, indent=2),
+        encoding="utf-8",
+    )
     settings["updates"]["force_update"] = False
     save_config(settings)
     return True
