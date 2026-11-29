@@ -1,0 +1,5 @@
+[Unit]
+Description=Alertas oficiais para Campinas
+[Service]
+Type=oneshot
+ExecStart=%h/.local/share/jgzin/island/civil-env/bin/python %h/.local/share/jgzin/island/civil.py

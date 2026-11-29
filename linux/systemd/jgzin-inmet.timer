@@ -1,0 +1,7 @@
+[Unit]
+Description=Consultar avisos do INMET a cada dez minutos
+[Timer]
+OnStartupSec=30s
+OnUnitInactiveSec=10min
+[Install]
+WantedBy=timers.target

@@ -1,0 +1,8 @@
+[Unit]
+Description=Consultar alertas da Defesa Civil
+[Timer]
+OnStartupSec=15s
+OnUnitInactiveSec=5min
+AccuracySec=10s
+[Install]
+WantedBy=timers.target

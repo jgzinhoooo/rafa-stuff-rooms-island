@@ -1,0 +1,9 @@
+[Unit]
+Description=Localização aproximada do KDE para o clima
+PartOf=graphical-session.target
+ConditionPathExists=/usr/share/dbus-1/system-services/org.freedesktop.GeoClue2.service
+[Service]
+UMask=0077
+ExecStart=/usr/bin/python3 %h/.local/share/jgzin/painel/localizacao.py
+[Install]
+WantedBy=graphical-session.target

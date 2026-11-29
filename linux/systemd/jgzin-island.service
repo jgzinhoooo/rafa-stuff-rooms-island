@@ -1,0 +1,9 @@
+[Unit]
+Description=Ilha no topo do monitor HDMI
+PartOf=graphical-session.target
+[Service]
+Environment=QT_WAYLAND_SHELL_INTEGRATION=layer-shell
+ExecStart=%h/.local/share/jgzin/island/island
+Restart=on-failure
+[Install]
+WantedBy=graphical-session.target

@@ -1,0 +1,10 @@
+[Unit]
+Description=Aba lateral de notícias e clima
+PartOf=graphical-session.target
+[Service]
+Environment=QT_WAYLAND_SHELL_INTEGRATION=layer-shell
+ExecStart=/usr/bin/qml6 %h/.local/share/jgzin/painel/Painel.qml
+Restart=on-failure
+RestartSec=5
+[Install]
+WantedBy=graphical-session.target

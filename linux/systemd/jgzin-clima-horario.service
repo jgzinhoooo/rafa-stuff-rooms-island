@@ -1,0 +1,6 @@
+[Unit]
+Description=Resumo do clima de Campinas na ilha
+After=jgzin-island.service
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/python %h/.local/share/jgzin/island/hourly_weather.py

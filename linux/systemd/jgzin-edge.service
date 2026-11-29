@@ -1,0 +1,10 @@
+[Unit]
+Description=Iluminação de borda para notificações
+PartOf=graphical-session.target
+[Service]
+Environment=QT_WAYLAND_SHELL_INTEGRATION=layer-shell
+ExecStart=%h/.local/share/jgzin/edge/edge
+Restart=on-failure
+RestartSec=3
+[Install]
+WantedBy=graphical-session.target

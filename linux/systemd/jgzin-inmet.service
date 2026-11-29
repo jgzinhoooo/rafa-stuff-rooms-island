@@ -1,0 +1,5 @@
+[Unit]
+Description=Avisos do INMET para Campinas via RadarMeteorológico
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/python %h/.local/share/jgzin/island/inmet.py
