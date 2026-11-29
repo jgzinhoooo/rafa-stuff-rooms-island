@@ -18,7 +18,7 @@ Item {
         y:32;anchors.horizontalCenter:parent.horizontalCenter;spacing:6
         Text {anchors.horizontalCenter:parent.horizontalCenter;color:"white";font.pixelSize:19;font.bold:true
             text:card.seconds?(card.seconds>=3600?Math.floor(card.seconds/3600)+":":"")+card.two(Math.floor(card.seconds/60)%60)+":"+card.two(card.seconds%60):"Atraso"}
-        Text {anchors.horizontalCenter:parent.horizontalCenter;text:"🏆";font.pixelSize:32}
+        VectorIcon {anchors.horizontalCenter:parent.horizontalCenter;width:36;height:36;name:"trophy"}
     }
     Repeater {
         model:card.game?[card.game.home,card.game.away]:[]
