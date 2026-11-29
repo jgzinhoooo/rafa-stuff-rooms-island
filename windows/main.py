@@ -112,6 +112,11 @@ def main():
     if not view.rootObject():
         return 1
 
+    # QQuickView não fica visível automaticamente no porte Windows.
+    # Sem esta chamada o processo e o ícone da bandeja podem existir,
+    # mas a Island não aparece na tela.
+    view.show()
+
     def place(*args):
         screen = app.primaryScreen()
         if not screen:
