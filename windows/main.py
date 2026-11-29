@@ -140,9 +140,18 @@ def main():
     return result
 
 
-if __name__ == "__main__":
+def launch():
     if "--ui-dir" in sys.argv:
-        sys.exit(main())
+        return main()
+    if getattr(sys, "frozen", False):
+        with tempfile.TemporaryDirectory(prefix="rafa-island-") as tmp:
+            sys.argv.extend(["--ui-dir", tmp])
+            return main()
     with tempfile.TemporaryDirectory(prefix="rafa-island-") as tmp:
-        result = subprocess.run([sys.executable, __file__, *sys.argv[1:], "--ui-dir", tmp])
-    sys.exit(result.returncode)
+        return subprocess.run(
+            [sys.executable, __file__, *sys.argv[1:], "--ui-dir", tmp]
+        ).returncode
+
+
+if __name__ == "__main__":
+    sys.exit(launch())
