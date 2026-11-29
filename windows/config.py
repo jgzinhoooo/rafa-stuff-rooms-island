@@ -8,20 +8,10 @@ CONFIG_PATH = APP_DIR / "config.json"
 DEFAULT_CONFIG = {
     "teams": ["Barcelona", "Flamengo"],
     "competitions": ["La Liga", "Brasileirão", "Champions League", "Copa do Brasil"],
-    "alerts": {
-        "goals": True,
-        "match_start": True,
-        "match_end": True,
-        "news": True
-    },
-    "appearance": {
-        "position": "top-center",
-        "compact": False,
-        "start_with_windows": False
-    },
-    "privacy": {
-        "share_diagnostics": False
-    }
+    "alerts": {"goals": True, "match_start": True, "match_end": True, "news": True},
+    "appearance": {"position": "top-center", "compact": False, "start_with_windows": False},
+    "updates": {"auto_update": True, "force_update": False},
+    "privacy": {"share_diagnostics": False}
 }
 
 
