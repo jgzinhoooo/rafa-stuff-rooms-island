@@ -14,7 +14,12 @@ from PySide6.QtWidgets import QApplication, QMenu, QSystemTrayIcon
 
 from config import load_config
 
-HERE = Path(__file__).resolve().parent
+if getattr(sys, "frozen", False):
+    RESOURCE_ROOT = Path(getattr(sys, "_MEIPASS", Path(sys.executable).parent))
+    HERE = RESOURCE_ROOT / "windows"
+else:
+    HERE = Path(__file__).resolve().parent
+    RESOURCE_ROOT = HERE.parent
 
 
 class Bridge(QObject):
@@ -34,7 +39,10 @@ class Bridge(QObject):
         elif command == "files":
             subprocess.Popen(["explorer.exe", str(Path.home())])
         elif command == "config":
-            subprocess.Popen([sys.executable, str(HERE / "config_app.py")])
+            if getattr(sys, "frozen", False):
+                subprocess.Popen([str(Path(sys.executable).with_name("Island Config.exe"))])
+            else:
+                subprocess.Popen([sys.executable, str(HERE / "config_app.py")])
         elif player and command in ("Next", "Previous", "PlayPause"):
             asyncio.run(control(command, player))
 
@@ -86,7 +94,7 @@ def main():
     app.setQuitOnLastWindowClosed(False)
     settings = load_config()
     ui = Path(sys.argv[sys.argv.index("--ui-dir") + 1]) / "island"
-    shutil.copytree(HERE.parent / "island", ui)
+    shutil.copytree(RESOURCE_ROOT / "island", ui)
     dot = ui / "Dot.qml"
     dot.write_text(dot.read_text(encoding="utf-8").replace(
         "import org.kde.kirigami as K", 'import "compat" as K'), encoding="utf-8")
