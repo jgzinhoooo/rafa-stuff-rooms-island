@@ -9,6 +9,8 @@ import urllib.request
 import zipfile
 from pathlib import Path
 
+from config import load_config, save_config
+
 REPO = "jgzinhoooo/rafa-stuff-rooms-island"
 RELEASE_API = f"https://api.github.com/repos/{REPO}/releases?per_page=20"
 
@@ -74,6 +76,12 @@ def check_for_update(resource_root, install_dir):
     if os.name != "nt":
         return False
 
+    settings = load_config()
+    updates = settings.get("updates", {})
+    if not updates.get("auto_update", True):
+        return False
+    force_update = bool(updates.get("force_update", False))
+
     try:
         release, asset = _latest_release()
         if not release or not asset:
@@ -81,8 +89,14 @@ def check_for_update(resource_root, install_dir):
 
         current = _current_version(resource_root)
         remote = str(release.get("tag_name", "")).lstrip("vV")
-        if _version_key(remote) <= _version_key(current):
+        if _version_key(remote) < _version_key(current):
             return False
+        if _version_key(remote) == _version_key(current) and not force_update:
+            return False
+
+        if force_update:
+            settings["updates"]["force_update"] = False
+            save_config(settings)
 
         temp_dir = Path(tempfile.mkdtemp(prefix="island-update-"))
         archive = temp_dir / "Island-Windows.zip"
