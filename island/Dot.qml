@@ -7,6 +7,18 @@ import "Scores.js" as Scores
 Item {
  id:r
  property var s: ({media:{}})
+ property var appLaunchers: [
+    {name:"Discord",command:"",arguments:"",icon:""},
+    {name:"YouTube Music",command:"",arguments:"",icon:""},
+    {name:"Steam",command:"",arguments:"",icon:""},
+    {name:"Arquivos",command:"",arguments:"",icon:""}
+ ]
+ Connections {
+    target:islandBridge
+    function onAppsChanged(items) {
+        if(items && items.length) r.appLaunchers=items.slice(0,4)
+    }
+ }
  property real playhead:0
  // Chromium can expose an indefinite duration as INT64_MAX microseconds.
  readonly property bool liveMedia:media && (!(s.media.length>0) || !Number.isSafeInteger(Math.round(s.media.length*1000000)) ||
@@ -630,11 +642,39 @@ Item {
    }
    Rectangle{visible:!r.playerView;Layout.fillWidth:true;implicitHeight:1;color:"#383944"}
    RowLayout{visible:!r.playerView;Layout.fillWidth:true
-    Repeater{model:[["Discord","com.discordapp.Discord","discord"],["YouTube Music","music","music"],["Steam","com.valvesoftware.Steam","steam"],["Arquivos","system-file-manager","files"]]
-     delegate:Button{required property var modelData;Layout.fillWidth:true;implicitHeight:40;hoverEnabled:true;Accessible.name:modelData[0];ToolTip.visible:hovered;ToolTip.text:modelData[0]
+    Repeater {
+     model:r.appLaunchers
+     delegate:Button {
+      required property var modelData
+      Layout.fillWidth:true
+      implicitHeight:40
+      hoverEnabled:true
+      Accessible.name:modelData.name
+      ToolTip.visible:hovered
+      ToolTip.text:modelData.name
       background:Rectangle{radius:13;color:parent.hovered?"#353846":"#202127"}
-      contentItem:Item{K.Icon{anchors.centerIn:parent;width:24;height:24;source:modelData[2]==="music"?Qt.resolvedUrl("music.svg"):modelData[1]}}
-      onClicked:islandBridge.act(modelData[2],"")
+      contentItem:Item {
+       Image {
+        anchors.centerIn:parent
+        width:24;height:24
+        source:modelData.icon||""
+        sourceSize:Qt.size(64,64)
+        fillMode:Image.PreserveAspectFit
+        visible:source!==""
+        smooth:true
+       }
+       Text {
+        anchors.centerIn:parent
+        visible:modelData.icon===""
+        text:(modelData.name||"?").slice(0,1).toUpperCase()
+        color:"#e4dcee"
+        font.pixelSize:16
+        font.bold:true
+       }
+      }
+      onClicked: {
+       if(modelData.command) islandBridge.openApp(modelData.command,modelData.arguments||"")
+      }
      }
     }
    }
