@@ -54,9 +54,9 @@ class Bridge(QObject):
     def refresh_apps(self):
         def worker():
             try:
-                self.apps_changed.emit(discover_apps())
+                self.appsChanged.emit(discover_apps())
             except Exception:
-                self.apps_changed.emit([])
+                self.appsChanged.emit([])
         threading.Thread(target=worker, daemon=True).start()
 
     @Slot(str, str)
