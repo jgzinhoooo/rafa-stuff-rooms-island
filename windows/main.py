@@ -75,51 +75,55 @@ def main():
     app.setOrganizationName("Rafa Stuff Rooms")
     app.setApplicationName("Island")
     app.setQuitOnLastWindowClosed(False)
-    with tempfile.TemporaryDirectory(prefix="rafa-island-") as tmp:
-        ui = Path(tmp) / "island"
-        shutil.copytree(HERE.parent / "island", ui)
-        dot = ui / "Dot.qml"
-        dot.write_text(dot.read_text(encoding="utf-8").replace("import org.kde.kirigami as K",
-                       'import "compat" as K'), encoding="utf-8")
-        shutil.copytree(HERE / "compat", ui / "compat")
-        shutil.copyfile(HERE / "DiscordRing.qml", ui / "DiscordRing.qml")
-        bridge = Bridge()
-        view = QQuickView()
-        view.setColor(QColor("transparent"))
-        view.setFlags(Qt.Tool | Qt.FramelessWindowHint | Qt.WindowStaysOnTopHint | Qt.WindowDoesNotAcceptFocus)
-        view.rootContext().setContextProperty("islandBridge", bridge)
-        view.setResizeMode(QQuickView.SizeViewToRootObject)
-        view.setSource(QUrl.fromLocalFile(str(dot)))
-        if not view.rootObject():
-            return 1
+    ui = Path(sys.argv[sys.argv.index("--ui-dir")+1]) / "island"
+    shutil.copytree(HERE.parent / "island", ui)
+    dot = ui / "Dot.qml"
+    dot.write_text(dot.read_text(encoding="utf-8").replace("import org.kde.kirigami as K",
+                   'import "compat" as K'), encoding="utf-8")
+    shutil.copytree(HERE / "compat", ui / "compat")
+    shutil.copyfile(HERE / "DiscordRing.qml", ui / "DiscordRing.qml")
+    bridge = Bridge()
+    view = QQuickView()
+    view.setColor(QColor("transparent"))
+    view.setFlags(Qt.Tool | Qt.FramelessWindowHint | Qt.WindowStaysOnTopHint | Qt.WindowDoesNotAcceptFocus)
+    view.rootContext().setContextProperty("islandBridge", bridge)
+    view.setResizeMode(QQuickView.SizeViewToRootObject)
+    view.setSource(QUrl.fromLocalFile(str(dot)))
+    if not view.rootObject():
+        return 1
 
-        def center(*args):
-            screen = app.primaryScreen()
-            if screen:
-                rect = screen.geometry()
-                view.setPosition(rect.x() + (rect.width()-view.width())//2, rect.y())
+    def center(*args):
+        screen = app.primaryScreen()
+        if screen:
+            rect = screen.geometry()
+            view.setPosition(rect.x() + (rect.width()-view.width())//2, rect.y())
 
-        view.widthChanged.connect(center)
-        app.primaryScreenChanged.connect(center)
-        center()
-        view.show()
-        tray = QSystemTrayIcon(QIcon(str(ui / "music.svg")))
-        menu = QMenu()
-        menu.addAction("Prévia de futebol", bridge.preview.emit)
-        menu.addAction("Sair", app.quit)
-        tray.setContextMenu(menu)
-        tray.setToolTip("Rafa Stuff Rooms • Island")
-        tray.show()
-        stopping = threading.Event()
-        if "--smoke" in sys.argv:
-            QTimer.singleShot(100, bridge.preview.emit)
-            QTimer.singleShot(1000, app.quit)
-        elif os.name == "nt":
-            threading.Thread(target=lambda: asyncio.run(monitor(bridge, stopping)), daemon=True).start()
-        result = app.exec()
-        stopping.set()
-        return result
+    view.widthChanged.connect(center)
+    app.primaryScreenChanged.connect(center)
+    center()
+    view.show()
+    tray = QSystemTrayIcon(QIcon(str(ui / "music.svg")))
+    menu = QMenu()
+    menu.addAction("Prévia de futebol", bridge.preview.emit)
+    menu.addAction("Sair", app.quit)
+    tray.setContextMenu(menu)
+    tray.setToolTip("Rafa Stuff Rooms • Island")
+    tray.show()
+    stopping = threading.Event()
+    if "--smoke" in sys.argv:
+        QTimer.singleShot(100, bridge.preview.emit)
+        QTimer.singleShot(1000, app.quit)
+    elif os.name == "nt":
+        threading.Thread(target=lambda: asyncio.run(monitor(bridge, stopping)), daemon=True).start()
+    result = app.exec()
+    stopping.set()
+    return result
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    if "--ui-dir" in sys.argv:
+        sys.exit(main())
+    # Windows releases Qt's mapped image files when the UI process exits.
+    with tempfile.TemporaryDirectory(prefix="rafa-island-") as tmp:
+        result = subprocess.run([sys.executable, __file__, *sys.argv[1:], "--ui-dir", tmp])
+    sys.exit(result.returncode)
