@@ -12,6 +12,8 @@ from PySide6.QtGui import QColor, QDesktopServices, QIcon, QSurfaceFormat
 from PySide6.QtQuick import QQuickView
 from PySide6.QtWidgets import QApplication, QMenu, QSystemTrayIcon
 
+from config import load_config
+
 HERE = Path(__file__).resolve().parent
 
 
@@ -25,11 +27,14 @@ class Bridge(QObject):
     @Slot(str, str)
     def act(self, command, player):
         urls = {"discord": "discord://", "steam": "steam://open/main",
-                "music": "https://music.youtube.com", "playlists": "https://music.youtube.com/library/playlists"}
+                "music": "https://music.youtube.com",
+                "playlists": "https://music.youtube.com/library/playlists"}
         if command in urls:
             QDesktopServices.openUrl(QUrl(urls[command]))
         elif command == "files":
             subprocess.Popen(["explorer.exe", str(Path.home())])
+        elif command == "config":
+            subprocess.Popen([sys.executable, str(HERE / "config_app.py")])
         elif player and command in ("Next", "Previous", "PlayPause"):
             asyncio.run(control(command, player))
 
@@ -39,7 +44,8 @@ async def control(command, player):
     try:
         session = (await Manager.request_async()).get_current_session()
         if session and session.source_app_user_model_id == player:
-            actions = {"Next": session.try_skip_next_async, "Previous": session.try_skip_previous_async,
+            actions = {"Next": session.try_skip_next_async,
+                       "Previous": session.try_skip_previous_async,
                        "PlayPause": session.try_toggle_play_pause_async}
             await actions[command]()
     except OSError:
@@ -57,13 +63,16 @@ async def monitor(bridge, stopping):
                 props = await session.try_get_media_properties_async()
                 clock = session.get_timeline_properties()
                 media = dict(service=session.source_app_user_model_id, title=props.title,
-                             artist=props.artist, playing=int(session.get_playback_info().playback_status)==4,
-                             length=clock.end_time.total_seconds(), position=clock.position.total_seconds())
+                             artist=props.artist,
+                             playing=int(session.get_playback_info().playback_status) == 4,
+                             length=clock.end_time.total_seconds(),
+                             position=clock.position.total_seconds())
         except (OSError, RuntimeError):
             pass
         battery = psutil.sensors_battery()
-        bridge.updated.emit(dict(media=media, battery=round(battery.percent) if battery else 100,
-                                 low=bool(battery and not battery.power_plugged and battery.percent<=15)))
+        bridge.updated.emit(dict(media=media,
+                                 battery=round(battery.percent) if battery else 100,
+                                 low=bool(battery and not battery.power_plugged and battery.percent <= 15)))
         await asyncio.sleep(2)
 
 
@@ -75,35 +84,45 @@ def main():
     app.setOrganizationName("Rafa Stuff Rooms")
     app.setApplicationName("Island")
     app.setQuitOnLastWindowClosed(False)
-    ui = Path(sys.argv[sys.argv.index("--ui-dir")+1]) / "island"
+    settings = load_config()
+    ui = Path(sys.argv[sys.argv.index("--ui-dir") + 1]) / "island"
     shutil.copytree(HERE.parent / "island", ui)
     dot = ui / "Dot.qml"
-    dot.write_text(dot.read_text(encoding="utf-8").replace("import org.kde.kirigami as K",
-                   'import "compat" as K'), encoding="utf-8")
+    dot.write_text(dot.read_text(encoding="utf-8").replace(
+        "import org.kde.kirigami as K", 'import "compat" as K'), encoding="utf-8")
     shutil.copytree(HERE / "compat", ui / "compat")
     shutil.copyfile(HERE / "DiscordRing.qml", ui / "DiscordRing.qml")
     bridge = Bridge()
     view = QQuickView()
     view.setColor(QColor("transparent"))
-    view.setFlags(Qt.Tool | Qt.FramelessWindowHint | Qt.WindowStaysOnTopHint | Qt.WindowDoesNotAcceptFocus)
+    view.setFlags(Qt.Tool | Qt.FramelessWindowHint | Qt.WindowStaysOnTopHint |
+                  Qt.WindowDoesNotAcceptFocus)
     view.rootContext().setContextProperty("islandBridge", bridge)
+    view.rootContext().setContextProperty("islandConfig", settings)
     view.setResizeMode(QQuickView.SizeViewToRootObject)
     view.setSource(QUrl.fromLocalFile(str(dot)))
     if not view.rootObject():
         return 1
 
-    def center(*args):
+    def place(*args):
         screen = app.primaryScreen()
-        if screen:
-            rect = screen.geometry()
-            view.setPosition(rect.x() + (rect.width()-view.width())//2, rect.y())
+        if not screen:
+            return
+        rect = screen.geometry()
+        position = settings.get("appearance", {}).get("position", "top-center")
+        x = rect.x() + (rect.width() - view.width()) // 2
+        if position == "top-left":
+            x = rect.x() + 24
+        elif position == "top-right":
+            x = rect.right() - view.width() - 24
+        view.setPosition(x, rect.y())
 
-    view.widthChanged.connect(center)
-    app.primaryScreenChanged.connect(center)
-    center()
-    view.show()
+    view.widthChanged.connect(place)
+    app.primaryScreenChanged.connect(place)
+    place()
     tray = QSystemTrayIcon(QIcon(str(ui / "music.svg")))
     menu = QMenu()
+    menu.addAction("Abrir Island Config", lambda: bridge.act("config", ""))
     menu.addAction("Prévia de futebol", bridge.preview.emit)
     menu.addAction("Sair", app.quit)
     tray.setContextMenu(menu)
@@ -114,7 +133,8 @@ def main():
         QTimer.singleShot(100, bridge.preview.emit)
         QTimer.singleShot(1000, app.quit)
     elif os.name == "nt":
-        threading.Thread(target=lambda: asyncio.run(monitor(bridge, stopping)), daemon=True).start()
+        threading.Thread(target=lambda: asyncio.run(monitor(bridge, stopping)),
+                         daemon=True).start()
     result = app.exec()
     stopping.set()
     return result
@@ -123,7 +143,6 @@ def main():
 if __name__ == "__main__":
     if "--ui-dir" in sys.argv:
         sys.exit(main())
-    # Windows releases Qt's mapped image files when the UI process exits.
     with tempfile.TemporaryDirectory(prefix="rafa-island-") as tmp:
         result = subprocess.run([sys.executable, __file__, *sys.argv[1:], "--ui-dir", tmp])
     sys.exit(result.returncode)
