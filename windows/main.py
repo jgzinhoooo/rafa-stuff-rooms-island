@@ -2,6 +2,7 @@ import asyncio
 import os
 from pathlib import Path
 import shutil
+import shlex
 import subprocess
 import sys
 import tempfile
@@ -12,6 +13,7 @@ from PySide6.QtGui import QColor, QDesktopServices, QIcon, QSurfaceFormat
 from PySide6.QtQuick import QQuickView
 from PySide6.QtWidgets import QApplication, QMenu, QSystemTrayIcon
 
+from apps import discover_apps
 from config import load_config
 from updater import check_for_update
 
@@ -46,6 +48,30 @@ class Bridge(QObject):
                 subprocess.Popen([sys.executable, str(HERE / "config_app.py")])
         elif player and command in ("Next", "Previous", "PlayPause"):
             asyncio.run(control(command, player))
+
+
+    @Slot()
+    def refresh_apps(self):
+        def worker():
+            try:
+                self.apps_changed.emit(discover_apps())
+            except Exception:
+                self.apps_changed.emit([])
+        threading.Thread(target=worker, daemon=True).start()
+
+    @Slot(str, str)
+    def open_app(self, command, arguments=""):
+        try:
+            executable = Path(command)
+            if not executable.exists():
+                return
+            extra = shlex.split(arguments, posix=False) if arguments else []
+            subprocess.Popen(
+                [str(executable), *extra],
+                cwd=str(executable.parent),
+            )
+        except (OSError, ValueError):
+            pass
 
 
 async def control(command, player):
@@ -117,6 +143,7 @@ def main():
     # Sem esta chamada o processo e o ícone da bandeja podem existir,
     # mas a Island não aparece na tela.
     view.show()
+    QTimer.singleShot(0, bridge.refresh_apps)
 
     def place(*args):
         screen = app.primaryScreen()
