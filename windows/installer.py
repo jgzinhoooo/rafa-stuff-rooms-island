@@ -1,6 +1,7 @@
 import json
 import os
 import shutil
+import subprocess
 import tempfile
 import urllib.request
 import zipfile
@@ -58,16 +59,36 @@ def create_shortcuts():
         / "Microsoft/Windows/Start Menu/Programs/Rafa Stuff Rooms"
     )
     start_menu.mkdir(parents=True, exist_ok=True)
+
+    island_exe = INSTALL_DIR / "Island.exe"
+    config_exe = INSTALL_DIR / "Island Config.exe"
+    if island_exe.exists():
+        shutil.copy2(island_exe, start_menu / "Island.exe")
+    if config_exe.exists():
+        shutil.copy2(config_exe, start_menu / "Island Config.exe")
+
     config_cmd = INSTALL_DIR / "Island-Config.cmd"
     island_cmd = INSTALL_DIR / "Iniciar-Windows.cmd"
-    (start_menu / "Island Config.cmd").write_text(
-        f'@echo off\ncd /d "{INSTALL_DIR}"\ncall "{config_cmd}"\n',
-        encoding="utf-8",
-    )
-    (start_menu / "Island.cmd").write_text(
-        f'@echo off\ncd /d "{INSTALL_DIR}"\ncall "{island_cmd}"\n',
-        encoding="utf-8",
-    )
+    if not island_exe.exists():
+        (start_menu / "Island.cmd").write_text(
+            f'@echo off\ncd /d "{INSTALL_DIR}"\ncall "{island_cmd}"\n',
+            encoding="utf-8",
+        )
+    if not config_exe.exists():
+        (start_menu / "Island Config.cmd").write_text(
+            f'@echo off\ncd /d "{INSTALL_DIR}"\ncall "{config_cmd}"\n',
+            encoding="utf-8",
+        )
+
+
+def launch_installed_app():
+    island_exe = INSTALL_DIR / "Island.exe"
+    if island_exe.exists():
+        subprocess.Popen([str(island_exe)], cwd=str(INSTALL_DIR))
+        return
+    fallback = INSTALL_DIR / "Iniciar-Windows.cmd"
+    if fallback.exists():
+        subprocess.Popen(["cmd.exe", "/c", str(fallback)], cwd=str(INSTALL_DIR))
 
 
 def install():
@@ -79,8 +100,9 @@ def install():
         messagebox.showinfo(
             "Island Installer",
             "Island instalada com sucesso!\n\n"
-            "Os atalhos da Island e do Island Config foram criados no menu Iniciar.",
+            "A Island será aberta agora e também foi adicionada ao menu Iniciar.",
         )
+        launch_installed_app()
     except Exception as exc:
         messagebox.showerror("Island Installer", f"Não foi possível instalar:\n\n{exc}")
     finally:
