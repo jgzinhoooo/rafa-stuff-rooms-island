@@ -13,6 +13,7 @@ from PySide6.QtQuick import QQuickView
 from PySide6.QtWidgets import QApplication, QMenu, QSystemTrayIcon
 
 from config import load_config
+from updater import check_for_update
 
 if getattr(sys, "frozen", False):
     RESOURCE_ROOT = Path(getattr(sys, "_MEIPASS", Path(sys.executable).parent))
@@ -157,6 +158,8 @@ def launch():
     if "--ui-dir" in sys.argv:
         return main()
     if getattr(sys, "frozen", False):
+        if check_for_update(RESOURCE_ROOT, Path(sys.executable).parent):
+            return 0
         with tempfile.TemporaryDirectory(prefix="rafa-island-") as tmp:
             sys.argv.extend(["--ui-dir", tmp])
             return main()
