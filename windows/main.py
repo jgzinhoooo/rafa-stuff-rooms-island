@@ -26,6 +26,9 @@ else:
 
 
 class Bridge(QObject):
+    # The QML layer listens for this signal when refreshing the app launcher.
+    # Without declaring it, QQuickView fails while loading Dot.qml on Windows.
+    appsChanged = Signal("QVariantList")
     updated = Signal("QVariantMap")
     focused = Signal(bool)
     storm = Signal(str)
