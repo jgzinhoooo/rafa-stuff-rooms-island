@@ -140,6 +140,18 @@ def main():
     view.setResizeMode(QQuickView.SizeViewToRootObject)
     view.setSource(QUrl.fromLocalFile(str(dot)))
     if not view.rootObject():
+        errors = view.errors()
+        detail = "\\n".join(error.toString() for error in errors) or "O QML não criou a janela principal."
+        print(f"Island startup error:\\n{detail}", file=sys.stderr, flush=True)
+        try:
+            from PySide6.QtWidgets import QMessageBox
+            QMessageBox.critical(
+                None,
+                "Island",
+                "A Island não conseguiu iniciar.\\n\\n" + detail,
+            )
+        except Exception:
+            pass
         return 1
 
     # QQuickView não fica visível automaticamente no porte Windows.
