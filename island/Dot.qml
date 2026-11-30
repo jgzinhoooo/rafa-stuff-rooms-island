@@ -507,7 +507,16 @@ Item {
     Note {font.pixelSize:11;color:"#bfc6ce";text:r.matchClock}
    }
    Note{visible:r.privacyOnly||!r.match||!!r.notice;text:r.fadingText||r.summary;Layout.fillWidth:true;Layout.minimumWidth:0}
-   ToolButton{visible:!r.privacyOnly&&r.media&&!r.match;Accessible.name:r.s.media.playing?"Pausar":"Continuar";contentItem:VectorIcon{name:r.s.media.playing?"pause":"play";width:18;height:18};onClicked:islandBridge.act("PlayPause",r.s.media.service)}
+   ToolButton {
+    visible: !r.privacyOnly && r.media && !r.match
+    Accessible.name: r.s.media.playing ? "Pausar" : "Continuar"
+    contentItem: VectorIcon {
+     name: r.s.media.playing ? "pause" : "play"
+     width: 18
+     height: 18
+    }
+    onClicked: islandBridge.act("PlayPause", r.s.media.service)
+   }
    Row{spacing:2;visible:!r.privacyOnly&&!r.match&&(r.s.media.playing===true||r.s.call===true)
     Repeater{model:4;Rectangle{required property int index;anchors.verticalCenter:parent.verticalCenter;width:3;height:5;radius:2;color:r.accent;SequentialAnimation on height{running:r.s.media.playing===true||r.s.call===true;loops:Animation.Infinite;NumberAnimation{to:7+index*2;duration:180+index*50}NumberAnimation{to:3;duration:230+index*30}}}}
    }
@@ -592,7 +601,16 @@ Item {
      Note{Layout.fillWidth:true;color:r.accent;font.pixelSize:11;text:r.s.call?"DISCORD":r.playerView?"MÍDIA":"ABACATÃO";font.letterSpacing:1.3}
      Note{Layout.fillWidth:true;font.pixelSize:17;font.bold:true;text:r.notice||(r.s.call?"Microfone ativo":r.playerView?(r.s.media.playing?"Tocando agora":"Reprodução pausada"):r.s.low?"Bateria fraca":r.s.mute?"Som silenciado":"Controles rápidos")}
     }
-    ToolButton{visible:r.media;Accessible.name:"Abrir player";contentItem:VectorIcon{name:"music-note";width:18;height:18};onClicked:r.manualTools=false}
+    ToolButton {
+     visible: r.media
+     Accessible.name: "Abrir player"
+     contentItem: VectorIcon {
+      name: "music-note"
+      width: 18
+      height: 18
+     }
+     onClicked: r.manualTools = false
+    }
     ToolButton{text:"×";Accessible.name:"Recolher ilha";onClicked:r.open=false}
    }
    Note{visible:!r.playerView&&(!!r.s.phones||r.s.audio===true||r.s.screen===true);Layout.fillWidth:true;text:[r.s.phones,r.s.audio?"Microfone ativo":"",r.s.screen?"Captura de tela":""].filter(Boolean).join("  ·  ")}
