@@ -1,10 +1,9 @@
 # Avisos de terceiros
 
-Os ícones vetoriais de troféu, reprodução, pausa, tempestade e vento foram
-adaptados do conjunto **Material Design Icons** do Google.
+Os ícones vetoriais usados pelo Island foram adaptados do conjunto **Lucide**.
 
-- Projeto: https://github.com/google/material-design-icons
-- Licença: Apache License 2.0
-- Texto da licença: `licenses/Apache-2.0.txt`
+- Projeto: https://github.com/lucide-icons/lucide
+- Licença: ISC License
+- Texto da licença: `licenses/ISC.txt`
 
-Os demais ícones SVG são recursos próprios do projeto Island.
+Os ícones de marca do Discord e Steam continuam sendo recursos separados do projeto.
